@@ -1,0 +1,8 @@
+无角色前导说明：合成的纯文本日志。
+用户：请审核摘要，不要外传原始数据。
+助手：读取结果。
+Tool output: record=001 region=华东 category=sample status=ok revenue=1017 currency=CNY note=synthetic demonstration row, not a real transaction
+record=002 region=华东 category=sample status=ok revenue=1034 currency=CNY note=synthetic demonstration row, not a real transaction
+record=003 region=华东 category=sample status=ok revenue=1051 currency=CNY note=synthetic demonstration row, not a real transaction
+用户：所有报告必须保留数据来源、查询参数、时间范围、统计口径和必要的异常说明。仅允许读取示例数据，不应将完整原始结果复制到最终答复。需要时引用已保留的结果编号。
+助手：所有报告必须保留数据来源、查询参数、时间范围、统计口径和必要的异常说明。仅允许读取示例数据，不应将完整原始结果复制到最终答复。需要时引用已保留的结果编号。

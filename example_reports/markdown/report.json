@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "source": "samples/agent.md",
+  "format": "markdown",
+  "assumptions": {
+    "tokenizer": "启发式估算：ASCII 字母/数字/下划线连续串每 4 字符向上取整，单空格不另计，连续空格的额外部分每 4 个向上取整，其他 Unicode 字符按 UTF-8 字节数/4 向上取整（至少 1）；无消息封装与模型专用分词开销。",
+    "cost_model": "非供应商报价：一次扫描代理将 assistant（含工具调用）按输出、其他角色（含 unknown 和工具结果）按输入计价；整份日志回放一次的节省均按输入价格计算。两个情景不可相加。",
+    "duplicate_model": "忽略首尾空白并统一 CRLF/CR；整条精确匹配优先，否则检测条目内长行的精确匹配，跨角色；保留首次出现，后续每个候选按固定短引用长度估算。不是语义重复。",
+    "tool_model": "在扣除重复节省之后，对每个 tool_output 条目将剩余长度压至配置预算，节省仅在能达到预算且不丢必要信息时成立。不会自动改写日志。",
+    "limitations": "不含真实 tokenizer、聊天封装、缓存折扣、隐含推理、多模态价格、并发、每轮累计重发或税费；快照/流式事件未重组，若日志记录同一内容多次将重复统计。整段日志可能远大于一次请求。",
+    "config": {
+      "input_price": 7.5,
+      "output_price": 14.0,
+      "currency": "CNY",
+      "repeat_min": 32,
+      "reference_tokens": 12,
+      "tool_budget": 180,
+      "long_message": 1200,
+      "context_window": 0
+    }
+  },
+  "summary": {
+    "entries": 10,
+    "estimated_tokens": 1940,
+    "bad_jsonl_lines": 0,
+    "warning_count": 1,
+    "tool_output_tokens": 1758,
+    "tool_output_pct": 90.62,
+    "tool_call_tokens": 22,
+    "repeated_tokens": 879,
+    "repeated_pct": 45.31,
+    "duplicate_savings": 867,
+    "tool_output_savings": 699,
+    "estimated_saved_tokens": 1566,
+    "estimated_saving_pct": 80.72,
+    "estimated_remaining_tokens": 374
+  },
+  "by_role": {
+    "system": {
+      "entries": 1,
+      "tokens": 77,
+      "pct": 3.97
+    },
+    "developer": {
+      "entries": 0,
+      "tokens": 0,
+      "pct": 0.0
+    },
+    "user": {
+      "entries": 2,
+      "tokens": 17,
+      "pct": 0.88
+    },
+    "assistant": {
+      "entries": 4,
+      "tokens": 79,
+      "pct": 4.07
+    },
+    "tool": {
+      "entries": 2,
+      "tokens": 1758,
+      "pct": 90.62
+    },
+    "unknown": {
+      "entries": 1,
+      "tokens": 9,
+      "pct": 0.46
+    }
+  },
+  "by_kind": {
+    "message": {
+      "tokens": 160,
+      "pct": 8.25
+    },
+    "tool_call": {
+      "tokens": 22,
+      "pct": 1.13
+    },
+    "tool_output": {
+      "tokens": 1758,
+      "pct": 90.62
+    }
+  },
+  "cost": {
+    "currency": "CNY",
+    "unit": "per 1,000,000 tokens",
+    "input_price": 7.5,
+    "output_price": 14.0,
+    "single_pass_input_tokens": 1861,
+    "single_pass_output_tokens": 79,
+    "single_pass_input_cost": 0.0139575,
+    "single_pass_output_cost": 0.001106,
+    "single_pass_estimated_cost": 0.0150635,
+    "replay_input_cost_before": 0.01455,
+    "replay_input_cost_after": 0.002805,
+    "replay_estimated_saving": 0.011745
+  },
+  "context_scenario": {
+    "configured_window_tokens": null,
+    "full_log_replay_window_pct": null,
+    "compressed_replay_window_pct": null
+  },
+  "findings": [
+    {
+      "type": "duplicate",
+      "entry_id": 9,
+      "line": 34,
+      "segment": null,
+      "scope": "entry",
+      "tokens": 879,
+      "first_entry_id": 6,
+      "first_line": 10,
+      "first_segment": null,
+      "estimated_saved_tokens": 867,
+      "recommendation": "保留首份完整内容；若消费者可访问首份/外部索引，将后续副本改为短引用。先审查角色和语义。"
+    },
+    {
+      "type": "large_tool_output",
+      "entry_id": 6,
+      "line": 10,
+      "tokens": 879,
+      "after_duplicate_tokens": 879,
+      "target_tokens": 180,
+      "estimated_saved_tokens": 699,
+      "recommendation": "使用字段白名单、分页、过滤、截断或有损摘要；保留原始结果供按需追溯，验证目标长度与任务完整性。"
+    }
+  ],
+  "entries": [
+    {
+      "entry_id": 1,
+      "line": 1,
+      "role": "unknown",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 9,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 9
+    },
+    {
+      "entry_id": 2,
+      "line": 2,
+      "role": "system",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 77,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 77
+    },
+    {
+      "entry_id": 3,
+      "line": 4,
+      "role": "user",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 7,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 7
+    },
+    {
+      "entry_id": 4,
+      "line": 6,
+      "role": "assistant",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 9,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 9
+    },
+    {
+      "entry_id": 5,
+      "line": 8,
+      "role": "assistant",
+      "kind": "tool_call",
+      "tool_name": "query_orders",
+      "estimated_tokens": 22,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 22
+    },
+    {
+      "entry_id": 6,
+      "line": 10,
+      "role": "tool",
+      "kind": "tool_output",
+      "tool_name": "query_orders",
+      "estimated_tokens": 879,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 699,
+      "estimated_saved_tokens": 699,
+      "estimated_remaining_tokens": 180
+    },
+    {
+      "entry_id": 7,
+      "line": 31,
+      "role": "user",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 10,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 10
+    },
+    {
+      "entry_id": 8,
+      "line": 33,
+      "role": "assistant",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 7,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 7
+    },
+    {
+      "entry_id": 9,
+      "line": 34,
+      "role": "tool",
+      "kind": "tool_output",
+      "tool_name": "query_orders",
+      "estimated_tokens": 879,
+      "duplicate_tokens": 879,
+      "duplicate_savings": 867,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 867,
+      "estimated_remaining_tokens": 12
+    },
+    {
+      "entry_id": 10,
+      "line": 55,
+      "role": "assistant",
+      "kind": "message",
+      "tool_name": "",
+      "estimated_tokens": 41,
+      "duplicate_tokens": 0,
+      "duplicate_savings": 0,
+      "tool_savings": 0,
+      "estimated_saved_tokens": 0,
+      "estimated_remaining_tokens": 41
+    }
+  ],
+  "warnings": [
+    {
+      "line": null,
+      "message": "unknown 内容在单次扫描成本代理中暂按输入计价；其真实角色未知。"
+    }
+  ]
+}
